@@ -948,7 +948,7 @@ class GameController extends Controller
                         ->get();
 
                         $goldlockeraccount = UserInven::select('UserMoney')
-                        ->where('UserNum', $account->UserID)->first();
+                        ->where('UserNum', $account->UserNum)->first();
 
                         // ambil semua data char user itu
                         $datachar = json_encode($datachar);
