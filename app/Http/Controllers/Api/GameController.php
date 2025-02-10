@@ -1437,7 +1437,6 @@ class GameController extends Controller
                     // utnuk kategori Club Battle
                     $resp = GuildRegion::select('RegionID','guildinfo.GuName as GuildName','RegionTax')
                     ->join('guildinfo', "guildinfo.GuNum", "=", "GuildRegion.GuNum")
-                    ->where('RegionID', 4)
                     ->orderBy('RegionID', 'ASC')
                     ->get();
                     $resp = json_encode($resp);
@@ -1446,16 +1445,15 @@ class GameController extends Controller
                 if($data['criteria']=='playerrankingall')
                 {
                     $resp = DB::select('Select top 50 a.ChaNum as CharNum,a.ChaName as CharName,a.ChaOnline as CharOnline,a.ChaSchool as CharSchool,a.ChaClass as CharClass,b.GuName as GuildName,a.ChaLevel as CharLevel,a.ContributionPoint as CharContribPoint, 
-                        a.ChaMoney as CharMoney, sum(c.ChaKill) as KillCount,sum(c.ChaDead) as DeadCount 
+                        a.ChaMoney as CharMoney, sum(c.ChaKill) as KillCount,sum(c.ChaDead) as DeadCount ,a.ChaExp as ChaEXP
                         FROM RanGameS1.dbo.ChaInfo AS a
                         LEFT JOIN RanGameS1.dbo.GuildInfo AS b
                             ON b.GuNum=a.GuNum
                         LEFT JOIN RanLogS1.dbo.LogKillDead AS c
                             ON c.chanum=a.chanum
                         WHERE a.ChaDeleted=0
-                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney
-                        Order by a.ChaLevel desc');
-
+                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney, a.ChaExp
+                        Order by a.ChaLevel desc,a.ChaExp desc');
                     $resp = json_encode($resp);
                     return response()->json(['code' => 200, 'stat' => true, 'message' => $resp], 200);
                 }
@@ -1469,9 +1467,8 @@ class GameController extends Controller
                         LEFT JOIN RanLogS1.dbo.LogKillDead AS c
                             ON c.chanum=a.chanum
                         WHERE a.ChaDeleted=0 and a.ChaSchool=0
-                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney
-                        Order by a.ChaLevel desc');
-
+                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney,a.ChaExp
+                        Order by a.ChaLevel desc,a.ChaExp desc');
                     $resp = json_encode($resp);
                     return response()->json(['code' => 200, 'stat' => true, 'message' => $resp], 200);
                 }
@@ -1485,9 +1482,8 @@ class GameController extends Controller
                         LEFT JOIN RanLogS1.dbo.LogKillDead AS c
                             ON c.chanum=a.chanum
                         WHERE a.ChaDeleted=0 and a.ChaSchool=1
-                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney
-                        Order by a.ChaLevel desc');
-
+                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney,a.ChaExp
+                        Order by a.ChaLevel desc,a.ChaExp desc');
                     $resp = json_encode($resp);
                     return response()->json(['code' => 200, 'stat' => true, 'message' => $resp], 200);
                 }
@@ -1501,9 +1497,8 @@ class GameController extends Controller
                         LEFT JOIN RanLogS1.dbo.LogKillDead AS c
                             ON c.chanum=a.chanum
                         WHERE a.ChaDeleted=0 and a.ChaSchool=2
-                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney
-                        Order by a.ChaLevel desc');
-
+                        GROUP by a.ChaNum,a.ChaName,a.ChaOnline,a.ChaSchool,a.ChaClass,b.GuName,a.ChaLevel,a.ContributionPoint, a.ChaMoney,a.ChaExp
+                        Order by a.ChaLevel desc,a.ChaExp desc');
                     $resp = json_encode($resp);
                     return response()->json(['code' => 200, 'stat' => true, 'message' => $resp], 200);
                 }
