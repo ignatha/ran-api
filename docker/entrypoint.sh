@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR=/var/www/html
+
+# Pastikan direktori runtime ada & writable (juga saat volume di-mount)
+mkdir -p \
+    "$APP_DIR/storage/app/public" \
+    "$APP_DIR/storage/framework/cache/data" \
+    "$APP_DIR/storage/framework/sessions" \
+    "$APP_DIR/storage/framework/views" \
+    "$APP_DIR/storage/logs" \
+    "$APP_DIR/bootstrap/cache"
+
+# Symlink public/storage -> storage/app/public (host punya symlink absolut)
+if [ ! -L "$APP_DIR/public/storage" ]; then
+    rm -rf "$APP_DIR/public/storage"
+    ln -s ../storage/app/public "$APP_DIR/public/storage"
+fi
+
+chown -R www-data:www-data "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
+chmod -R ug+rwX "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
+
+if [ -z "${APP_KEY:-}" ] && [ ! -f "$APP_DIR/.env" ]; then
+    echo "WARNING: APP_KEY belum di-set dan .env tidak ada. Set lewat env_file / environment." >&2
+fi
+
+# Cache config/route opsional (default off agar env runtime tetap terpakai)
+if [ "${APP_CONFIG_CACHE:-false}" = "true" ]; then
+    php artisan config:cache
+    php artisan route:cache
+fi
+
+# Bersihkan cache view lama agar template terbaru terpakai
+php artisan view:clear >/dev/null 2>&1 || true
+
+exec "$@"

@@ -1,5 +1,41 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Mode lokal (SQLite)
+|--------------------------------------------------------------------------
+| Bila DB_DRIVER=sqlite-compat di .env, semua koneksi (sqlsrv/sqlsrv2..5 dan
+| mysql) diarahkan ke satu file SQLite. Alias "database" SQL Server
+| (RanUser, RanGameS1, dst) di-ATTACH oleh App\Database\SqliteCompatConnector
+| sehingga query lama "RanGameS1.dbo.ChaInfo" tetap berjalan.
+| Di produksi DB_DRIVER tidak diisi, jadi konfigurasi asli tidak berubah.
+*/
+$localMode = env('DB_DRIVER') === 'sqlite-compat';
+$localDatabase = env('DB_DATABASE_LOCAL', database_path('sqlite/local.sqlite'));
+$localAliases = ['RanUser', 'RanPanel2', 'RanGameS1', 'RanShop', 'RanLogS1'];
+
+$localConnection = [
+    'driver' => 'sqlite-compat',
+    'database' => $localDatabase,
+    'prefix' => '',
+    'foreign_key_constraints' => false,
+    'attach' => array_fill_keys($localAliases, $localDatabase),
+];
+
+$sqlServerConnection = function ($database) {
+    return [
+        'driver' => env('DB_CONNECTION'),
+        'host' => env('DB_HOST'),
+        'port' => env('DB_PORT'),
+        'database' => $database,
+        'username' => env('DB_USERNAME'),
+        'password' => env('DB_PASSWORD'),
+        'charset' => 'utf8',
+        'prefix' => '',
+        'prefix_indexes' => true,
+    ];
+};
+
 return [
 
     /*
@@ -40,7 +76,7 @@ return [
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
         ],
 
-        'mysql' => [
+        'mysql' => $localMode ? $localConnection : [
             'driver' => 'mysql',
             'host' => env('DB_HOST_SECOND'),
             'port' => env('DB_PORT_SECOND'),
@@ -67,68 +103,19 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'schema' => 'public',
+
             'sslmode' => 'prefer',
         ],
 
-        'sqlsrv' => [
-            'driver' => env('DB_CONNECTION'),
-            'host' => env('DB_HOST'),
-            'port' => env('DB_PORT'),
-            'database' => env('DB_DATABASE'),
-            'username' => env('DB_USERNAME'),
-            'password' => env('DB_PASSWORD'),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-        ],
+        'sqlsrv' => $localMode ? $localConnection : $sqlServerConnection(env('DB_DATABASE')),
 
-        'sqlsrv2' => [
-            'driver' => env('DB_CONNECTION'),
-            'host' => env('DB_HOST'),
-            'port' => env('DB_PORT'),
-            'database' => env('DB_DATABASE_SECOND'),
-            'username' => env('DB_USERNAME'),
-            'password' => env('DB_PASSWORD'),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-        ],
+        'sqlsrv2' => $localMode ? $localConnection : $sqlServerConnection(env('DB_DATABASE_SECOND')),
 
-        'sqlsrv3' => [
-            'driver' => env('DB_CONNECTION'),
-            'host' => env('DB_HOST'),
-            'port' => env('DB_PORT'),
-            'database' => env('DB_DATABASE_THIRD'),
-            'username' => env('DB_USERNAME'),
-            'password' => env('DB_PASSWORD'),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-        ],
+        'sqlsrv3' => $localMode ? $localConnection : $sqlServerConnection(env('DB_DATABASE_THIRD')),
 
-        'sqlsrv4' => [
-            'driver' => env('DB_CONNECTION'),
-            'host' => env('DB_HOST'),
-            'port' => env('DB_PORT'),
-            'database' => env('DB_DATABASE_FIFTH'),
-            'username' => env('DB_USERNAME'),
-            'password' => env('DB_PASSWORD'),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-        ],
+        'sqlsrv4' => $localMode ? $localConnection : $sqlServerConnection(env('DB_DATABASE_FIFTH')),
 
-        'sqlsrv5' => [
-            'driver' => env('DB_CONNECTION'),
-            'host' => env('DB_HOST'),
-            'port' => env('DB_PORT'),
-            'database' => env('DB_DATABASE_SIX'),
-            'username' => env('DB_USERNAME'),
-            'password' => env('DB_PASSWORD'),
-            'charset' => 'utf8',
-            'prefix' => '',
-            'prefix_indexes' => true,
-        ],
+        'sqlsrv5' => $localMode ? $localConnection : $sqlServerConnection(env('DB_DATABASE_SIX')),
 
     ],
 

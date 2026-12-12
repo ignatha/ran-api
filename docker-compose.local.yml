@@ -1,0 +1,43 @@
+# Mode LOKAL dengan SQLite — tanpa SQL Server, tanpa build image.
+#
+#   docker compose -f docker-compose.local.yml up -d
+#   -> http://127.0.0.1:8080
+#
+# Image resmi php:7.4-apache sudah memuat pdo_sqlite, jadi tidak perlu
+# build Dockerfile staging (yang memasang driver ODBC/SQL Server).
+#
+# Data SQLite tersimpan di ./database/sqlite/local.sqlite (di-mount),
+# jadi bisa diperiksa langsung dengan: sqlite3 database/sqlite/local.sqlite
+
+services:
+  app:
+    image: php:7.4-apache
+    container_name: ran-another-api-local
+    env_file:
+      - .env.local
+    environment:
+      APP_ENV: local
+      # Server bawaan PHP dipakai supaya tidak perlu konfigurasi Apache.
+      PHP_CLI_SERVER_WORKERS: "4"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - ./:/var/www/html
+    working_dir: /var/www/html
+    command:
+      - sh
+      - -c
+      - >
+        mkdir -p storage/framework/cache/data storage/framework/sessions
+        storage/framework/views storage/logs storage/app/public bootstrap/cache
+        database/sqlite;
+        if [ ! -f database/sqlite/local.sqlite ]; then
+          php artisan local:db --seed;
+        fi;
+        php -S 0.0.0.0:8080 server.php
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@fsockopen(\"127.0.0.1\",8080)?0:1);'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

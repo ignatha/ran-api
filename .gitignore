@@ -4,8 +4,15 @@
 /storage/*.key
 /vendor
 .env
+.env.local
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
+
+# Mode lokal (SQLite)
+/database/sqlite/*.sqlite
+/database/sqlite/*.sqlite-wal
+/database/sqlite/*.sqlite-shm
+/.local/
