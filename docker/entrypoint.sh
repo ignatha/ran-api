@@ -25,7 +25,13 @@ if [ -z "${APP_KEY:-}" ] && [ ! -f "$APP_DIR/.env" ]; then
     echo "WARNING: APP_KEY belum di-set dan .env tidak ada. Set lewat env_file / environment." >&2
 fi
 
-# Cache config/route opsional (default off agar env runtime tetap terpakai)
+# Jalankan migration hanya untuk database API log MySQL.
+# Tabel game live berada di SQL Server dan tidak boleh diubah oleh deploy app.
+if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+    php artisan migrate --database=mysql --path=database/migrations/2026_12_12_000000_create_logs_table.php --force
+fi
+
+# Cache config/route setelah migration dan sebelum Apache start.
 if [ "${APP_CONFIG_CACHE:-false}" = "true" ]; then
     php artisan config:cache
     php artisan route:cache
