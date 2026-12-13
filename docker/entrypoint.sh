@@ -25,9 +25,19 @@ if [ -z "${APP_KEY:-}" ] && [ ! -f "$APP_DIR/.env" ]; then
     echo "WARNING: APP_KEY belum di-set dan .env tidak ada. Set lewat env_file / environment." >&2
 fi
 
+# Mode dummy/local: database SQLite tidak ikut masuk image karena .dockerignore.
+# Buat database bila DB_DRIVER=sqlite-compat dan file belum tersedia.
+if [ "${DB_DRIVER:-}" = "sqlite-compat" ]; then
+    LOCAL_DB="${DB_DATABASE_LOCAL:-$APP_DIR/database/sqlite/local.sqlite}"
+    if [ ! -f "$LOCAL_DB" ]; then
+        mkdir -p "$(dirname "$LOCAL_DB")"
+        php artisan local:db --seed
+    fi
+fi
+
 # Jalankan migration hanya untuk database API log MySQL.
 # Tabel game live berada di SQL Server dan tidak boleh diubah oleh deploy app.
-if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+if [ "${RUN_MIGRATIONS:-false}" = "true" ] && [ "${DB_DRIVER:-}" != "sqlite-compat" ]; then
     php artisan migrate --database=mysql --path=database/migrations/2026_12_12_000000_create_logs_table.php --force
 fi
 
